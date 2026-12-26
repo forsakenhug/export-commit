@@ -40,9 +40,9 @@ def publish(target, command, *, require_bytes=False):
             raise ValueError("exporter did not leave a regular staged file")
         if require_bytes and info.st_size == 0:
             raise ValueError("export was empty; destination kept")
-        if old_mode is not None and os.name == "posix":
-            stage.chmod(old_mode)
         with stage.open("r+b") as data:
+            if old_mode is not None and os.name == "posix":
+                os.fchmod(data.fileno(), old_mode)
             os.fsync(data.fileno())
         os.replace(stage, target)
         return 0
